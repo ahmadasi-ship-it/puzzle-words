@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free word games in 6 languages: daily word, word guess, word scramble, hangman and emoji guess. English, Arabic, French, Spanish, German, Turkish."><meta property="og:title" content="Puzzle Hub - free word games"><meta property="og:description" content="A new daily word in English, Arabic, French, Spanish, German and Turkish."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E"><title>Puzzle Hub</title>
+<style>
+:root{--bg:#0f1226;--card:#1d2142;--text:#f4f4ff;--muted:#9aa0c8;--btn:#ff5d8f;--btn2:#6a4bd8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Arial,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none}
+#box{position:relative;height:100%;max-width:calc(100vh * .5625);margin:0 auto;background:linear-gradient(#1a1f4d,#0f1226)}
+#menu,#game,#ov{position:absolute;inset:0 0 50px 0}
+#menu{padding:20px;overflow:auto;text-align:center}
+#menu h1{margin:10px 0 16px}
+.gc{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:12px;padding:16px;border:0;border-radius:16px;background:var(--card);color:var(--text);text-align:start;font-size:18px;font-weight:700}
+.gc span{font-size:40px}.gc small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+#game{display:none}
+#back{position:absolute;top:10px;left:10px;z-index:5;border:0;border-radius:10px;background:var(--card);color:var(--text);padding:8px 12px;font-size:16px;display:none}
+.hud{font-size:34px;font-weight:800;text-align:center}
+#ov{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(15,18,38,.9);text-align:center;z-index:6}
+.b{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:700;color:#fff;background:var(--btn);min-width:230px}
+.b.ad{background:var(--btn2)}.b.s{background:var(--card);font-size:14px;color:var(--muted)}
+#banner{position:absolute;bottom:0;left:0;right:0;height:50px;background:var(--card);color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center}
+.c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:54px;gap:10px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.wr{display:grid;grid-template-columns:repeat(5,46px);gap:6px;justify-content:center;margin-bottom:6px}
+.wt{width:46px;height:46px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.wt.g{background:#2f9e5b}.wt.y{background:#c9a227}.wt.x{background:#3a3f6b}
+.kr{display:flex;gap:4px;justify-content:center;margin-bottom:5px}
+.k{border:0;border-radius:8px;background:var(--card);color:var(--text);padding:13px 0;min-width:30px;font-weight:700;font-size:14px}
+.k[data-k=ENTER],.k[data-k=DEL]{padding:13px 9px}
+.k.g{background:#2f9e5b}.k.y{background:#c9a227}.k.x{background:#3a3f6b;opacity:.6}
+.lt{width:56px;height:56px;border:0;border-radius:12px;background:var(--btn2);color:#fff;font-size:28px;font-weight:800}
+.lt:disabled{opacity:.25}
+.msg{height:20px;color:var(--muted);font-size:14px}
+#kb{width:96%;max-width:420px}.kr{width:100%}.k{flex:1 1 0;min-width:0;max-width:44px;padding:13px 0!important}.k[data-k=ENTER],.k[data-k=DEL]{flex:1.7 1 0;max-width:72px;font-size:11px}</style>
+</head>
+<body>
+<div id="box">
+<div id="menu"></div>
+<div id="game"></div>
+<button id="back">← Menu</button>
+<div id="ov"></div>
+<div id="banner">[Banner ad placeholder]</div>
+</div>
+<script>
+var WORDS_BASE="https://ahmadasi-ship-it.github.io/puzzle-words/";
+var WEB=true;
+var LNAMES={"en": "English", "ar": "العربية", "fr": "Français", "es": "Español", "de": "Deutsch", "tr": "Türkçe"};
+var LANGS={en:{tag:"Can you beat me?",h1:"🧠 Puzzle Hub",daily:["Daily Word", "One new word every day, keep your streak"],word:["Word Guess", "Unlimited 5-letter word practice"],scr:["Word Scramble", "Unscramble as many as you can in 45s"],hang:["Hangman", "Guess letters, keep your lives"],emoji:["Emoji Guess", "Guess the word from emojis"],best:"Best",score:"Score",new:"New!",rm:"Remove ads · $2.99",over:"Game Over",cont:"📺 Continue (watch ad)",again:"Play again",share:"📤 Share",menu:"Menu",shareScore:function(s,g){return 'I scored '+s+' in '+g+' on Puzzle Hub! Can you beat me?'},solved:"You solved the daily word",missed:"You missed the daily word",streak:"Streak",nextIn:"Next word in",shareRes:"📤 Share result",shareDaily:"I play the Daily Word on Puzzle Hub!",hint:"💡 Hint (watch ad)",need5:"Need 5 letters",notword:"Not a word",won:"You won! 🎉",wasW:"The word was ",hintMsg:function(n,c){return 'Hint: letter '+n+' is '+c},notit:"Not it, try again",startsEnds:function(a,b){return 'Starts with '+a+', ends with '+b},time:"Time's up!",clear:"Clear",nice:"Nice! Next word...",fill:"Fill every box",notq:"Not quite!",itWas:"It was ",startsW:function(c){return 'Starts with '+c},kb:["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"],enter:"ENTER",noCheck:false,fin:{},emo:[["🍕", "PIZZA"], ["🐍", "SNAKE"], ["🌊", "OCEAN"], ["🎵", "MUSIC"], ["🌙⭐", "NIGHT"], ["🦈", "SHARK"], ["🐼", "PANDA"], ["👑", "QUEEN"], ["🤖", "ROBOT"], ["🌹", "ROSE"], ["🏠", "HOUSE"], ["🐯", "TIGER"], ["🚂", "TRAIN"], ["🍯🐝", "HONEY"]],words:"APPLE BEACH BRAIN BREAD BRUSH CHAIR CHEST CLOCK CLOUD DANCE DREAM EARTH FIELD FLAME GLASS GRAPE GREEN HEART HOUSE LIGHT LEMON MONEY MUSIC NIGHT OCEAN PAPER PIZZA PLANT QUEEN RIVER ROBOT SHARK SMILE SNAKE STONE SUGAR TABLE TIGER TRAIN WATER WHEAT WORLD YOUTH ZEBRA BLOOM CANDY CRANE DRIVE EAGLE FAIRY GHOST HONEY JELLY KNIFE LAUGH MAGIC NOBLE OLIVE PEACH QUIET",soon:"Get the app: coming soon on Google Play",dir:"ltr",title:"Puzzle Hub",back:"← Menu",up:function(w){return w.toUpperCase()}},ar:{tag:"هل تستطيع التغلب علي؟",h1:"🧠 ألعاب الكلمات",daily:["الكلمة اليومية", "كلمة جديدة كل يوم، حافظ على تسلسلك"],word:["تخمين الكلمة", "تدريب مفتوح على كلمات من 5 أحرف"],scr:["ترتيب الحروف", "رتّب أكبر عدد من الكلمات خلال 45 ثانية"],hang:["المشنوق", "خمّن الحروف واحتفظ بحياتك"],emoji:["تخمين الإيموجي", "خمّن الكلمة من الإيموجي"],best:"الأفضل",score:"النتيجة",new:"جديد!",rm:"إزالة الإعلانات · $2.99",over:"انتهت اللعبة",cont:"📺 متابعة (مشاهدة إعلان)",again:"العب مجددًا",share:"📤 مشاركة",menu:"القائمة",shareScore:function(s,g){return 'حصلت على '+s+' في '+g+'! هل تستطيع التغلب علي؟'},solved:"لقد حللت الكلمة اليومية",missed:"فاتتك الكلمة اليومية",streak:"التسلسل",nextIn:"الكلمة التالية بعد",shareRes:"📤 مشاركة النتيجة",shareDaily:"ألعب الكلمة اليومية!",hint:"💡 تلميح (مشاهدة إعلان)",need5:"تحتاج 5 أحرف",notword:"ليست كلمة",won:"فزت! 🎉",wasW:"الكلمة كانت ",hintMsg:function(n,c){return 'تلميح: الحرف '+n+' هو '+c},notit:"غير صحيح، حاول مجددًا",startsEnds:function(a,b){return 'تبدأ بـ '+a+' وتنتهي بـ '+b},time:"انتهى الوقت!",clear:"مسح",nice:"أحسنت! الكلمة التالية...",fill:"املأ كل الخانات",notq:"ليس تمامًا!",itWas:"كانت ",startsW:function(c){return 'تبدأ بـ '+c},kb:["ابتثجحخدذر", "زسشصضطظعغ", "فقكلمنهوية"],enter:"إدخال",noCheck:true,fin:{},emo:[["🍕", "بيتزا"], ["🐱", "قطة"], ["🐶", "كلب"], ["🌞", "شمس"], ["🌙", "قمر"], ["⭐", "نجمة"], ["🔥", "نار"], ["🌳", "شجرة"], ["🚗", "سيارة"], ["📚", "كتاب"], ["🎂", "كعكة"], ["🍌", "موز"], ["🍉", "بطيخ"], ["🥛", "حليب"]],words:"مدرسة مكتبة سيارة حديقة مدينة مفتاح نافذة طاولة حاسوب فراشة عصفور دجاجة دلفين زرافة تفاحة بطاطا طماطم ليمون شوربة جزيرة ممرضة مهندس مزارع مغنية بطولة سباحة رياضة قصيدة رواية حكاية صحيفة رسالة بطاقة حقيبة نظارة سروال سعادة صداقة ثلاجة غسالة مروحة مكنسة سجادة ستارة خريطة بوصلة سفينة دراجة شاحنة حافلة حكومة وزارة جامعة شهادة معرفة تجربة مشروع غزالة تمساح حمامة",soon:"التطبيق قادم قريبًا على Google Play",dir:"rtl",title:"ألعاب الكلمات",back:"→ القائمة",up:function(w){return w.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')}},fr:{dir:"ltr",title:"Jeux de mots",h1:"🧠 Jeux de mots",back:"← Menu",daily:["Mot du jour", "Un nouveau mot chaque jour, gardez votre série"],word:["Devine le mot", "Entraînement illimité, mots de 5 lettres"],scr:["Mots mélangés", "Remets en ordre un maximum de mots en 45 s"],hang:["Pendu", "Devine les lettres, garde tes vies"],emoji:["Devine l’émoji", "Devine le mot grâce aux émojis"],best:"Record",score:"Score",new:"Nouveau !",rm:"Supprimer les pubs",over:"Partie terminée",cont:"📺 Continuer (voir une pub)",again:"Rejouer",share:"📤 Partager",menu:"Menu",shareScore:function(s,g){return 'J’ai fait '+s+' à '+g+' ! Tu peux me battre ?'},solved:"Tu as trouvé le mot du jour",missed:"Tu as raté le mot du jour",streak:"Série",nextIn:"Prochain mot dans",shareRes:"📤 Partager le résultat",shareDaily:"Je joue au mot du jour !",hint:"💡 Indice (voir une pub)",need5:"Il faut 5 lettres",notword:"Ce n’est pas un mot",won:"Bravo ! 🎉",wasW:"Le mot était ",hintMsg:function(n,c){return 'Indice : la lettre '+n+' est '+c},notit:"Raté, réessaie",startsEnds:function(a,b){return 'Commence par '+a+' et finit par '+b},time:"Temps écoulé !",clear:"Effacer",nice:"Bien joué ! Mot suivant…",fill:"Remplis toutes les cases",notq:"Presque !",itWas:"C’était ",startsW:function(c){return 'Commence par '+c},kb:["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"],enter:"OK",tag:"Tu peux me battre ?",soon:"Application bientôt sur Google Play",up:function(w){return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()},words:"ARBRE AVION BALLE BANDE BARBE BASSE BISOU BLANC BOIRE BRUIT BULLE CADRE CALME CARTE CHANT CHAUD CHIEN CIBLE CLEFS COEUR CORPS COURS CRIER DANSE DENTS DOIGT DROIT ECOLE ENFER ENVIE EPAIS ETAGE FAIRE FERME FETES FILLE FLEUR FORET FOULE FRAIS FRERE FROID FUMEE GARDE GENOU GLACE GOUTE GRAND GRAVE GUIDE HEURE HOTEL JAMBE JEUNE JOUER JOURS LAINE LAPIN LARGE LEGER",emo:[["🍕", "PIZZA"], ["🐱", "CHAT"], ["🐶", "CHIEN"], ["🌞", "SOLEIL"], ["🌙", "LUNE"], ["⭐", "ETOILE"], ["🔥", "FEU"], ["🌳", "ARBRE"], ["🚗", "VOITURE"], ["📚", "LIVRE"], ["🎂", "GATEAU"], ["🍌", "BANANE"], ["🥛", "LAIT"], ["☕", "CAFE"]],noCheck:true,fin:{}},es:{dir:"ltr",title:"Juegos de palabras",h1:"🧠 Juegos de palabras",back:"← Menú",daily:["Palabra del día", "Una palabra nueva cada día, mantén tu racha"],word:["Adivina la palabra", "Práctica ilimitada con palabras de 5 letras"],scr:["Palabras desordenadas", "Ordena todas las que puedas en 45 s"],hang:["Ahorcado", "Adivina las letras y conserva tus vidas"],emoji:["Adivina el emoji", "Adivina la palabra con emojis"],best:"Récord",score:"Puntos",new:"¡Nuevo!",rm:"Quitar anuncios",over:"Fin del juego",cont:"📺 Continuar (ver anuncio)",again:"Jugar otra vez",share:"📤 Compartir",menu:"Menú",shareScore:function(s,g){return '¡Conseguí '+s+' en '+g+'! ¿Puedes superarme?'},solved:"Resolviste la palabra del día",missed:"Fallaste la palabra del día",streak:"Racha",nextIn:"Próxima palabra en",shareRes:"📤 Compartir resultado",shareDaily:"¡Juego a la palabra del día!",hint:"💡 Pista (ver anuncio)",need5:"Necesitas 5 letras",notword:"No es una palabra",won:"¡Ganaste! 🎉",wasW:"La palabra era ",hintMsg:function(n,c){return 'Pista: la letra '+n+' es '+c},notit:"No es esa, inténtalo de nuevo",startsEnds:function(a,b){return 'Empieza con '+a+' y termina con '+b},time:"¡Se acabó el tiempo!",clear:"Borrar",nice:"¡Bien! Siguiente palabra…",fill:"Rellena todas las casillas",notq:"¡Casi!",itWas:"Era ",startsW:function(c){return 'Empieza con '+c},kb:["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"],enter:"OK",tag:"¿Puedes superarme?",soon:"App próximamente en Google Play",up:function(w){return w.replace(/ñ/gi,'@').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/@/g,'Ñ')},words:"ABEJA ABRIR ACERO AGUAS AHORA AIRES ALAMO ALBUM AMIGO ANCHO ARBOL ARENA ARROZ ASADO AVION AVISO BAILE BANCO BARCO BEBER BESAR BLUSA BOLSA BRAZO BRISA BROMA BUENO BURRO CABRA CAFES CAJAS CALLE CALOR CAMPO CANAL CANTO CARNE CARTA CASAS CAUSA CERCA CIELO CINCO CLASE COCHE COMER CORTO COSAS CREAR CUERO CURSO DANZA DEDOS DIGNO DOLOR DULCE DURAR ELLOS FELIZ FIRMA",emo:[["🍕", "PIZZA"], ["🐱", "GATO"], ["🐶", "PERRO"], ["🌞", "SOL"], ["🌙", "LUNA"], ["🔥", "FUEGO"], ["🌳", "ARBOL"], ["🚗", "COCHE"], ["📚", "LIBRO"], ["🎂", "TARTA"], ["🍌", "PLATANO"], ["🥛", "LECHE"], ["☕", "CAFE"], ["🦁", "LEON"]],noCheck:true,fin:{}},de:{dir:"ltr",title:"Wörterspiele",h1:"🧠 Wörterspiele",back:"← Menü",daily:["Wort des Tages", "Jeden Tag ein neues Wort, halte deine Serie"],word:["Wort raten", "Unbegrenzt üben mit 5-Buchstaben-Wörtern"],scr:["Buchstabensalat", "Löse in 45 s so viele Wörter wie möglich"],hang:["Galgenmännchen", "Rate Buchstaben und behalte deine Leben"],emoji:["Emoji raten", "Errate das Wort anhand der Emojis"],best:"Rekord",score:"Punkte",new:"Neu!",rm:"Werbung entfernen",over:"Spiel vorbei",cont:"📺 Weiter (Werbung ansehen)",again:"Nochmal spielen",share:"📤 Teilen",menu:"Menü",shareScore:function(s,g){return 'Ich habe '+s+' Punkte bei '+g+'! Schaffst du mehr?'},solved:"Du hast das Wort des Tages gelöst",missed:"Du hast das Wort des Tages verpasst",streak:"Serie",nextIn:"Nächstes Wort in",shareRes:"📤 Ergebnis teilen",shareDaily:"Ich spiele das Wort des Tages!",hint:"💡 Tipp (Werbung ansehen)",need5:"Es braucht 5 Buchstaben",notword:"Kein Wort",won:"Gewonnen! 🎉",wasW:"Das Wort war ",hintMsg:function(n,c){return 'Tipp: Buchstabe '+n+' ist '+c},notit:"Falsch, versuch es nochmal",startsEnds:function(a,b){return 'Beginnt mit '+a+' und endet mit '+b},time:"Zeit abgelaufen!",clear:"Löschen",nice:"Super! Nächstes Wort…",fill:"Fülle alle Felder aus",notq:"Fast!",itWas:"Es war ",startsW:function(c){return 'Beginnt mit '+c},kb:["QWERTZUIOP", "ASDFGHJKL", "YXCVBNM"],enter:"OK",tag:"Schaffst du mehr?",soon:"App bald bei Google Play",up:function(w){return w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()},words:"ABEND ACHSE ALARM ALLES ALTER AMPEL ANGST APFEL AUGEN AUTOS BACKE BADEN BAUER BAUCH BEINE BERGE BIBEL BIRNE BLATT BLAUE BLICK BLUME BODEN BRAUN BRIEF BUCHT BUNTE BUSSE DACHS DAMEN DANKE DECKE DICKE DINGE DRAHT DRUCK EBENE EIFER EIGEN ENGEL ENKEL ERBSE ERSTE ESSEN FABEL FAHNE FAHRT FALLE FARBE FASER FEIER FEIND FERNE FETTE FEUER FILME FLUSS FRAGE FRIST GABEL",emo:[["🍕", "PIZZA"], ["🐱", "KATZE"], ["🐶", "HUND"], ["🌞", "SONNE"], ["🌙", "MOND"], ["⭐", "STERN"], ["🔥", "FEUER"], ["🌳", "BAUM"], ["🚗", "AUTO"], ["📚", "BUCH"], ["🎂", "KUCHEN"], ["🍌", "BANANE"], ["🥛", "MILCH"], ["☕", "KAFFEE"]],noCheck:true,fin:{}},tr:{dir:"ltr",title:"Kelime Oyunları",h1:"🧠 Kelime Oyunları",back:"← Menü",daily:["Günün Kelimesi", "Her gün yeni bir kelime, serini koru"],word:["Kelime Tahmini", "5 harfli kelimelerle sınırsız pratik"],scr:["Harf Karışımı", "45 saniyede olabildiğince çok kelime bul"],hang:["Adam Asmaca", "Harfleri tahmin et, canlarını koru"],emoji:["Emoji Tahmini", "Emojilere bakarak kelimeyi bul"],best:"Rekor",score:"Skor",new:"Yeni!",rm:"Reklamları kaldır",over:"Oyun bitti",cont:"📺 Devam et (reklam izle)",again:"Tekrar oyna",share:"📤 Paylaş",menu:"Menü",shareScore:function(s,g){return g+' oyununda '+s+' puan yaptım! Beni geçebilir misin?'},solved:"Günün kelimesini buldun",missed:"Günün kelimesini kaçırdın",streak:"Seri",nextIn:"Sonraki kelime",shareRes:"📤 Sonucu paylaş",shareDaily:"Günün kelimesini oynuyorum!",hint:"💡 İpucu (reklam izle)",need5:"5 harf gerekli",notword:"Kelime değil",won:"Kazandın! 🎉",wasW:"Kelime: ",hintMsg:function(n,c){return 'İpucu: '+n+'. harf '+c},notit:"Yanlış, tekrar dene",startsEnds:function(a,b){return a+' ile başlar, '+b+' ile biter'},time:"Süre doldu!",clear:"Temizle",nice:"Harika! Sonraki kelime…",fill:"Tüm kutuları doldur",notq:"Neredeyse!",itWas:"Cevap: ",startsW:function(c){return c+' ile başlar'},kb:["ERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZCVBNMÖÇ"],enter:"TAMAM",tag:"Beni geçebilir misin?",soon:"Uygulama yakında Google Play’de",up:function(w){return w.toLocaleUpperCase('tr')},words:"ARABA ARMUT AYRAN BAHAR BALIK BEBEK BEYAZ BULUT ÇİÇEK DENİZ ELMAS EKMEK GÜNEŞ GÜZEL HAVUZ HAYAT İNSAN İSTEK KALEM KAPAK KARGA KİTAP KÖPEK LİMON MASAL MEYVE MÜZİK NEHİR ÖĞLEN PAMUK PARÇA RESİM SABAH SALON SEBZE SINIF SOKAK SOĞUK SUSAM TAKIM TATLI TAVUK UÇMAK YAZAR YELEK YOLCU YÜZME ZAMAN ZEBRA ALTIN ANNEM ARKAŞ BABAM BAKIR BALON BAŞKA BOYUN BÜYÜK CEVAP CÜMLE",emo:[["🍕", "PİZZA"], ["🐱", "KEDİ"], ["🐶", "KÖPEK"], ["🌞", "GÜNEŞ"], ["🌙", "AY"], ["⭐", "YILDIZ"], ["🔥", "ATEŞ"], ["🌳", "AĞAÇ"], ["🚗", "ARABA"], ["📚", "KİTAP"], ["🎂", "PASTA"], ["🍌", "MUZ"], ["🥛", "SÜT"], ["☕", "KAHVE"]],noCheck:true,fin:{}}};
+if(WEB){var WL={en:['▶ Continue','💡 Hint'],ar:['▶ متابعة','💡 تلميح'],fr:['▶ Continuer','💡 Indice'],es:['▶ Continuar','💡 Pista'],de:['▶ Weiter','💡 Tipp'],tr:['▶ Devam et','💡 İpucu']};Object.keys(WL).forEach(function(k){LANGS[k].cont=WL[k][0];LANGS[k].hint=WL[k][1]})}
+var LANG=(function(){try{var l=localStorage.getItem('applang');return LANGS[l]?l:null}catch(e){return null}})();var NEEDPICK=!LANG;if(!LANG)LANG='en';
+var T=LANGS[LANG],SFX=LANG==='en'?'':'_'+LANG,WORDS_URL=WORDS_BASE+'words-'+LANG+'.json';
+document.documentElement.lang=LANG;document.documentElement.dir=T.dir;document.title=T.title;
+function disp(c,i,n){return (T.fin[c]&&i===n-1)?T.fin[c]:c}
+function dw(w){return w.split('').map(function(c,i){return disp(c,i,w.length)}).join('')}
+var $=function(i){return document.getElementById(i)},root=$('game'),ovl=$('ov');
+var best={},noAds=false,plays=0,cur=null,raf=0,contUsed=false,G={};
+try{best=JSON.parse(localStorage.getItem('wordbest'+SFX)||'{}');noAds=localStorage.getItem('wordnoads'+SFX)==='1'}catch(e){}
+var L=T.words.split(' ');
+function pick(){return L[Math.floor(Math.random()*L.length)]}
+var VALID=[]; // optional: paste a big dictionary array here when packaging
+function okGuess(w){if(T.noCheck&&!VALID.length)return true;if(L.indexOf(w)>-1||VALID.indexOf(w)>-1)return true;if(VALID.length)return false;return /[AEIOUY]/.test(w)&&!/(.)\1\1/.test(w)&&!/[^AEIOUY]{4}/.test(w)&&!/Q(?!U)/.test(w)}
+function dayNum(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function dailyWord(){var r=REM.daily[todayISO()];if(r)return r;var n=L.length,s=37;while(gcd(s,n)!==1)s++;return L[(dayNum()*s)%n]}
+function dget(){try{return JSON.parse(localStorage.getItem('worddaily'+SFX)||'{}')}catch(e){return {}}}
+function playedToday(){return dget().last===dayNum()}
+function recDaily(win){var d=dget(),n=dayNum();d.streak=win?(d.last===n-1?(d.streak||0)+1:1):0;d.last=n;d.res=win;d.txt=window.shareTxt||'';d.grid=window.shareGrid||null;try{localStorage.setItem('worddaily'+SFX,JSON.stringify(d))}catch(e){}}
+function saveB(){try{localStorage.setItem('wordbest'+SFX,JSON.stringify(best))}catch(e){}}
+// REPLACE these 2 with real AdMob interstitial/rewarded calls when packaged
+function adInit(){}
+function showInterstitial(done){done()}
+function showRewarded(done){done()}
+var BILLING=false;
+function removeAds(){noAds=true;try{localStorage.setItem('wordnoads'+SFX,'1')}catch(e){}$('banner').style.display='none'}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+function copyTxt(t){var b=$('sh');try{navigator.clipboard.writeText(t).then(function(){if(b)b.textContent='✅ Copied!'}).catch(function(){prompt('Copy this:',t)})}catch(e){prompt('Copy this:',t)}}
+function cardPNG(o){var c=document.createElement('canvas');c.width=c.height=1080;var x=c.getContext('2d'),R=document.documentElement.dir==='rtl',g=x.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#1a1f4d');g.addColorStop(1,'#0f1226');x.fillStyle=g;x.fillRect(0,0,1080,1080);x.textAlign='center';x.textBaseline='middle';if(R)x.direction='rtl';
+x.fillStyle='#fff';x.font='bold 70px sans-serif';x.fillText(o.g,540,120);
+if(o.grid&&o.grid.length){var rw=o.grid.length,s=rw>4?84:120,gp=14;o.grid.forEach(function(r,ri){r.forEach(function(k,i){x.fillStyle=k==='g'?'#2f9e5b':k==='y'?'#c9a227':'#3a3f6b';var cx=540-(5*s+4*gp)/2+(R?4-i:i)*(s+gp),cy=230+ri*(s+gp);if(x.roundRect){x.beginPath();x.roundRect(cx,cy,s,s,20);x.fill()}else x.fillRect(cx,cy,s,s)})})}
+else{x.fillStyle='#ff5d8f';x.font='bold 260px sans-serif';x.fillText(o.score,540,470);if(o.best){x.fillStyle='#9aa0c8';x.font='bold 54px sans-serif';x.fillText(T.best+': '+o.best,540,680)}}
+x.fillStyle='#fff';x.font='bold 60px sans-serif';x.fillText(T.tag,540,900);x.fillStyle='#9aa0c8';x.font='bold 44px sans-serif';x.fillText(T.h1.replace(/[^\p{L}\p{N} ]/gu,'').trim(),540,985);return c}
+function share(t,o){var C=window.Capacitor,P=C&&C.Plugins;
+var txt=function(){if(P&&P.Share){P.Share.share({text:t}).catch(function(){});return}if(navigator.share){navigator.share({text:t}).catch(function(){copyTxt(t)});return}copyTxt(t)};
+if(!o){txt();return}
+var cv;try{cv=cardPNG(o)}catch(e){txt();return}
+if(P&&P.Share&&P.Filesystem){P.Filesystem.writeFile({path:'share-card.png',data:cv.toDataURL('image/png').split(',')[1],directory:'CACHE'}).then(function(r){return P.Share.share({text:t,files:[r.uri]}).catch(function(){})},function(){txt()});return}
+if(navigator.canShare&&cv.toBlob){cv.toBlob(function(b){var f=new File([b],'result.png',{type:'image/png'});if(navigator.canShare({files:[f]})){navigator.share({text:t,files:[f]}).catch(function(){})}else txt()});return}
+txt()}
+function menu(){
+cancelAnimationFrame(raf);root.innerHTML='';
+$('game').style.display='none';$('back').style.display='none';ovl.style.display='none';$('menu').style.display='block';
+var h='<h1>'+T.h1+'</h1>';
+Object.keys(G).forEach(function(k){h+='<button class="gc" data-k="'+k+'"><span>'+G[k].e+'</span><div>'+G[k].n+'<small>'+G[k].d+' · '+T.best+': '+(best[k]||0)+(k==='daily'&&!playedToday()?' · 🔴 '+T.new:'')+'</small></div></button>'});
+if(!noAds&&BILLING)h+='<button class="b s" id="rm">'+T.rm+'</button>';
+if(WEB)h+='<div style="margin-top:14px;color:var(--muted);font-size:13px">'+T.soon+'</div>';h+='<button class="b s" id="lg" style="margin-top:10px">🌐 '+LNAMES[LANG]+'</button>';$('menu').innerHTML=h;$('lg').onclick=pickLang;
+var r=$('rm');if(r)r.onclick=function(){removeAds();menu()}}
+$('menu').onclick=function(e){var b=e.target.closest&&e.target.closest('.gc');if(b)open(b.getAttribute('data-k'))};
+function open(k){cur=k;contUsed=false;window.ovT='';window.shareTxt='';window.shareGrid=null;ovl.style.display='none';$('menu').style.display='none';$('game').style.display='block';$('back').style.display='block';cancelAnimationFrame(raf);G[k].start()}
+$('back').onclick=function(){if(!noAds&&++plays%3===0)showInterstitial(menu);else menu()};
+function over(score,cont){
+if(score>(best[cur]||0)){best[cur]=score;saveB()}
+plays++;
+var go=function(){
+var h='<h2>'+(window.ovT||T.over)+'</h2><div>'+T.score+' <b>'+score+'</b> · '+T.best+' <b>'+best[cur]+'</b></div>';
+if(cont&&!contUsed)h+='<button class="b ad" id="ct">'+T.cont+'</button>';
+h+='<button class="b" id="ag">'+T.again+'</button><button class="b s" id="sh">'+T.share+'</button><button class="b s" id="mn">'+T.menu+'</button>';
+ovl.innerHTML=h;ovl.style.display='flex';
+$('ag').onclick=function(){open(cur)};$('mn').onclick=menu;$('sh').onclick=function(){share(window.shareTxt||(T.shareScore(score,G[cur].n)),{g:G[cur].n,score:score,best:best[cur],grid:window.shareGrid})};
+var c=$('ct');if(c)c.onclick=function(){showRewarded(function(){contUsed=true;cont()})}};
+if(!noAds&&plays%3===0)showInterstitial(go);else go()}
+function KB(stat,en){var rows=en?[T.kb[0],T.kb[1],'1'+T.kb[2]+'2']:T.kb,k='';
+rows.forEach(function(r){k+='<div class="kr">';r.split('').forEach(function(c){var lab=c==='1'?T.enter:c==='2'?'⌫':c,key=c==='1'?'ENTER':c==='2'?'DEL':c;k+='<button class="k '+(stat[c]||'')+'" data-k="'+key+'">'+lab+'</button>'});k+='</div>'});return k}
+function onKey(el,fn){el.onclick=function(e){var b=e.target.closest('.k');if(b)fn(b.getAttribute('data-k'))}}
+function slots(s){var h='<div class="row">';s.forEach(function(c,i){h+='<div class="wt">'+(c?disp(c,i,s.length):'')+'</div>'});return h+'</div>'}
+/* ---------- Word Guess ---------- */
+function dailyScreen(){var d=dget();root.innerHTML='<div class="c2"><h2>📅 '+T.daily[0]+'</h2><div>'+(d.res?T.solved:T.missed)+'</div><div style="font-size:28px">🔥 '+T.streak+': '+(d.streak||0)+'</div><div>'+T.nextIn+' <b id="cd"></b></div><button class="b s" id="sh">'+T.shareRes+'</button></div>';$('sh').onclick=function(){share(d.txt||T.shareDaily,{g:T.daily[0],score:0,grid:d.grid})};
+(function t(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,s=Math.floor(m/1000),f=function(x){return ('0'+x).slice(-2)};if($('cd'))$('cd').textContent=f(Math.floor(s/3600))+':'+f(Math.floor(s/60)%60)+':'+f(s%60);raf=requestAnimationFrame(t)})()}
+function WG(daily){
+if(daily&&playedToday()){dailyScreen();return}
+var ans=daily?dailyWord():pick(),rows=[],cr='',max=6,fin=0,hinted=0,stat={};
+root.innerHTML='<div class="c2" style="gap:8px"><div id="wg"></div><div class="msg" id="wm"></div><div id="kb"></div><button class="b ad" id="hn">'+T.hint+'</button></div>';
+function ev(g){var r=['x','x','x','x','x'],a=ans.split(''),i,k;for(i=0;i<5;i++)if(g[i]===a[i]){r[i]='g';a[i]=null}for(i=0;i<5;i++)if(r[i]==='x'){k=a.indexOf(g[i]);if(k>-1){r[i]='y';a[k]=null}}return r}
+function msg(t){$('wm').textContent=t}
+function sg(w){return (daily?'📅 '+T.daily[0]:'🔤 '+T.word[0])+' '+(w?rows.length:'X')+'/6\n'+rows.map(function(r){return r.r.map(function(x){return x==='g'?'🟩':x==='y'?'🟨':'⬛'}).join('')}).join('\n')}
+function draw(){var h='',r,i;
+for(r=0;r<max;r++){var w=rows[r],t=w?w.w:(r===rows.length?cr:'');h+='<div class="wr">';for(i=0;i<5;i++)h+='<div class="wt '+(w?w.r[i]:'')+'">'+(t[i]?disp(t[i],i,5):'')+'</div>';h+='</div>'}
+$('wg').innerHTML=h;$('kb').innerHTML=KB(stat,1)}
+onKey($('kb'),function(c){if(fin)return;msg('');
+if(c==='DEL')cr=cr.slice(0,-1);
+else if(c==='ENTER'){if(cr.length<5){msg(T.need5);return}if(!okGuess(cr)){msg(T.notword);return}
+var r=ev(cr);rows.push({w:cr,r:r});r.forEach(function(x,i){var l=cr[i];if(x==='g'||(x==='y'&&stat[l]!=='g')||(x==='x'&&!stat[l]))stat[l]=x});
+var win=cr===ans;cr='';draw();
+if(win){fin=1;window.ovT=T.won;window.shareTxt=sg(1);window.shareGrid=rows.map(function(r){return r.r});if(daily)recDaily(1);over((7-rows.length)*100)}
+else if(rows.length>=max){fin=1;window.ovT=T.wasW+dw(ans);window.shareTxt=sg(0);window.shareGrid=rows.map(function(r){return r.r});if(daily)recDaily(0);over(0,daily?null:function(){max++;fin=0;draw()})}
+return}
+else if(cr.length<5)cr+=c;
+draw()});
+$('hn').onclick=function(){if(hinted||fin)return;showRewarded(function(){hinted=1;var p=Math.floor(Math.random()*5);msg(T.hintMsg(p+1,ans[p]));$('hn').style.display='none'})};
+draw()}
+G.daily={n:T.daily[0],e:'📅',d:T.daily[1],start:function(){WG(1)}};
+G.word={n:T.word[0],e:'🔤',d:T.word[1],start:function(){WG(0)}};
+/* ---------- Word Scramble ---------- */
+G.scramble={n:T.scr[0],e:'🧩',d:T.scr[1],start:function(){
+var word,lt,used,pk,sc=0,fin=0,endAt=Date.now()+45000;
+root.innerHTML='<div class="c2"><div class="hud" id="sc">0</div><div id="tm" style="color:var(--muted);font-size:20px">45</div><div id="sw"></div><div class="row" id="lt"></div><div class="msg" id="wm"></div><button class="b s" id="cl">'+T.clear+'</button><button class="b ad" id="hn">'+T.hint+'</button></div>';
+function nw(){word=pick();do{lt=word.split('').sort(function(){return Math.random()-.5})}while(lt.join('')===word);used=lt.map(function(){return false});pk=[];$('wm').textContent='';draw()}
+function draw(){$('sc').textContent=sc;
+$('sw').innerHTML=slots(word.split('').map(function(_,i){return pk[i]!==undefined?lt[pk[i]]:''}));
+var h='';lt.forEach(function(c,i){h+='<button class="lt" data-i="'+i+'"'+(used[i]?' disabled':'')+'>'+c+'</button>'});$('lt').innerHTML=h}
+$('lt').onclick=function(e){var b=e.target.closest('.lt');if(!b||fin)return;var i=+b.getAttribute('data-i');if(used[i])return;used[i]=true;pk.push(i);
+if(pk.length===5){if(pk.map(function(j){return lt[j]}).join('')===word){sc++;endAt+=3000;buzz();nw();return}
+$('wm').textContent=T.notit;pk=[];used=lt.map(function(){return false})}
+draw()};
+$('cl').onclick=function(){pk=[];used=lt.map(function(){return false});draw()};
+$('hn').onclick=function(){if(fin)return;showRewarded(function(){$('wm').textContent=T.startsEnds(word[0],word[4])})};
+function loop(){var r=Math.max(0,endAt-Date.now());if($('tm'))$('tm').textContent=Math.ceil(r/1000);
+if(r<=0&&!fin){fin=1;window.ovT=T.time;over(sc,function(){endAt=Date.now()+20000;fin=0})}
+raf=requestAnimationFrame(loop)}
+nw();loop()}};
+/* ---------- Hangman ---------- */
+G.hang={n:T.hang[0],e:'🪢',d:T.hang[1],start:function(){
+var ans,got,lives,sc=0,fin=0,hin;
+root.innerHTML='<div class="c2"><div class="hud" id="sc">0</div><div id="lv" style="font-size:24px"></div><div id="wg"></div><div class="msg" id="wm"></div><div id="kb"></div><button class="b ad" id="hn">'+T.hint+'</button></div>';
+function nw(){if(!$('wg'))return;ans=pick();got={};lives=6;hin=0;fin=0;$('hn').style.display='';$('wm').textContent='';draw()}
+function won(){return ans.split('').every(function(c){return got[c]})}
+function draw(){var s={};Object.keys(got).forEach(function(c){s[c]=ans.indexOf(c)>-1?'g':'x'});
+$('sc').textContent=sc;$('lv').textContent='❤️'.repeat(lives);
+$('wg').innerHTML=slots(ans.split('').map(function(c){return got[c]?c:''}));$('kb').innerHTML=KB(s,0)}
+onKey($('kb'),function(c){if(fin||got[c])return;got[c]=1;
+if(ans.indexOf(c)>-1){buzz();if(won()){fin=1;sc+=10+lives;draw();$('wm').textContent=T.nice;setTimeout(nw,900);return}}
+else{lives--;if(lives<=0){fin=1;draw();window.ovT=T.wasW+dw(ans);over(sc,function(){lives=3;fin=0;draw()});return}}
+draw()});
+$('hn').onclick=function(){if(fin||hin)return;showRewarded(function(){hin=1;var r=ans.split('').filter(function(c){return !got[c]});if(r.length){got[r[0]]=1;$('hn').style.display='none';if(won()){fin=1;sc+=5;draw();setTimeout(nw,900);return}draw()}})};
+nw()}};
+/* ---------- Emoji Guess ---------- */
+G.emoji={n:T.emoji[0],e:'😀',d:T.emoji[1],start:function(){
+var P=T.emo.slice().sort(function(){return Math.random()-.5}),i=0,cr='',lives=3,sc=0,fin=0;
+root.innerHTML='<div class="c2"><div class="hud" id="sc">0</div><div id="lv" style="font-size:24px"></div><div id="em" style="font-size:72px"></div><div id="wg"></div><div class="msg" id="wm"></div><div id="kb"></div><button class="b ad" id="hn">'+T.hint+'</button></div>';
+function q(){return P[i%P.length]}
+function draw(){$('sc').textContent=sc;$('lv').textContent='❤️'.repeat(lives);$('em').textContent=q()[0];$('wg').innerHTML=slots(q()[1].split('').map(function(_,j){return cr[j]||''}));$('kb').innerHTML=KB({},1)}
+onKey($('kb'),function(c){if(fin)return;$('wm').textContent='';var a=q()[1];
+if(c==='DEL')cr=cr.slice(0,-1);
+else if(c==='ENTER'){if(cr.length<a.length){$('wm').textContent=T.fill;return}
+if(cr===a){sc++;i++;cr='';buzz();$('hn').style.display=''}
+else{lives--;cr='';if(lives<=0){fin=1;draw();window.ovT=T.itWas+dw(a);over(sc,function(){lives=2;fin=0;draw()});return}$('wm').textContent=T.notq}}
+else if(cr.length<a.length)cr+=c;
+draw()});
+$('hn').onclick=function(){if(fin)return;showRewarded(function(){$('wm').textContent=T.startsW(q()[1][0]);$('hn').style.display='none'})};
+draw()}};
+var REM={daily:{}};
+function normW(w,any){w=T.up(String(w).trim());var al=T.kb.join(''),i;if(any?(w.length<2||w.length>7):w.length!==5)return null;for(i=0;i<w.length;i++)if(al.indexOf(w[i])<0)return null;return w}
+function pickLang(){var o=document.createElement('div');o.id='pick';o.style.cssText='position:fixed;inset:0;z-index:50;background:#0f1226;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;overflow:auto';var h='<h2 style="color:#f4f4ff;margin:0 0 8px">🌐 Language</h2>';Object.keys(LNAMES).forEach(function(k){h+='<button class="b" data-l="'+k+'" style="width:100%;max-width:300px">'+LNAMES[k]+'</button>'});o.innerHTML=h;o.onclick=function(e){var b=e.target.closest('button');if(b){try{localStorage.setItem('applang',b.getAttribute('data-l'))}catch(x){}location.reload()}};document.body.appendChild(o)}
+function applyRemote(j){try{var a=(j.answers||[]).map(function(w){return normW(w)}).filter(Boolean),u=[];a.forEach(function(w){if(u.indexOf(w)<0)u.push(w)});if(u.length>=30)L=u;
+var v=(j.valid||[]).map(function(w){return normW(w)}).filter(Boolean);if(v.length>100)VALID=v;
+if(j.daily){REM.daily={};Object.keys(j.daily).forEach(function(k){var w=normW(j.daily[k]);if(w)REM.daily[k]=w})}
+if(j.emoji){var e=j.emoji.filter(function(p){return p&&p.length===2}).map(function(p){return [p[0],normW(p[1],1)]}).filter(function(p){return p[1]});if(e.length>=10)T.emo=e}}catch(e){}}
+function loadRemote(){if(!WORDS_URL)return;var K='wordsjson'+SFX;try{var c=localStorage.getItem(K);if(c)applyRemote(JSON.parse(c))}catch(e){}
+try{var ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},6000);fetch(WORDS_URL+(WORDS_URL.indexOf('?')<0?'?':'&')+'t='+Date.now(),ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){applyRemote(j);try{localStorage.setItem(K,JSON.stringify(j))}catch(e){}}).catch(function(){})}catch(e){}}
+loadRemote();
+if(!WEB)adInit();
+if(WEB){noAds=true;showRewarded=function(d){d()};}
+if(noAds)$('banner').style.display='none';
+$('back').textContent=T.back;
+menu();
+if(NEEDPICK)pickLang();
+</script>
+</body>
+</html>

@@ -71,7 +71,7 @@ function saveB(){try{localStorage.setItem('wordbest'+SFX,JSON.stringify(best))}c
 // REPLACE these 2 with real AdMob interstitial/rewarded calls when packaged
 function adInit(){}
 function showInterstitial(done){done()}
-function showRewarded(done){done()}
+function showRewarded(done){ovl.style.display='none';done()}
 var BILLING=false;
 function removeAds(){noAds=true;try{localStorage.setItem('wordnoads'+SFX,'1')}catch(e){}$('banner').style.display='none'}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
@@ -200,7 +200,7 @@ function loadRemote(){if(!WORDS_URL)return;var K='wordsjson'+SFX;try{var c=local
 try{var ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},6000);fetch(WORDS_URL+(WORDS_URL.indexOf('?')<0?'?':'&')+'t='+Date.now(),ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){applyRemote(j);try{localStorage.setItem(K,JSON.stringify(j))}catch(e){}}).catch(function(){})}catch(e){}}
 loadRemote();
 if(!WEB)adInit();
-if(WEB){noAds=true;showRewarded=function(d){d()};}
+if(WEB){noAds=true;showRewarded=function(d){ovl.style.display='none';d()};}
 if(noAds)$('banner').style.display='none';
 $('back').textContent=T.back;
 menu();
